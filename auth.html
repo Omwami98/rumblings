@@ -1,0 +1,304 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142235">
+<title>Join Rumblings</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#f7f3eb;color:#263548;
+ font-family:Georgia,serif;min-height:100vh;
+ display:grid;place-items:center;padding:20px
+}
+main{width:100%;max-width:490px}
+header{text-align:center;margin-bottom:25px}
+.brand{font-size:40px;color:#ad9061;font-style:italic}
+.subtitle{font-size:12px;letter-spacing:2px;color:#777}
+.card{
+ background:white;padding:28px;border:1px solid #e8e1d5;
+ border-radius:12px;box-shadow:0 8px 30px #1422350c
+}
+h1{font-weight:normal;font-style:italic}
+label{display:block;font-size:14px;margin-top:15px}
+input,select{
+ width:100%;padding:13px;margin-top:7px;
+ border:1px solid #ddd4c6;border-radius:5px;
+ font:15px Georgia;background:#fffdf9
+}
+.check{display:flex;gap:10px;align-items:flex-start}
+.check input{width:auto;margin-top:3px}
+button{
+ cursor:pointer;padding:13px;border-radius:5px;
+ font:15px Georgia
+}
+.primary{
+ width:100%;background:#142235;color:white;
+ border:0;margin-top:20px
+}
+.secondary{
+ background:transparent;border:1px solid #b69a68;
+ color:#263548;width:100%;margin-top:12px
+}
+.message{
+ padding:12px;border-radius:5px;background:#f3eee3;
+ margin-top:15px;line-height:1.5;font-size:14px
+}
+.hidden{display:none}
+.small{font-size:12px;color:#777;line-height:1.6}
+a{color:#8c7045}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand">Rumblings.</div>
+ <div class="subtitle">WHERE WORDS FIND ANOTHER SOUL</div>
+</header>
+
+<div class="card">
+<h1 id="heading">Join the conversation.</h1>
+<p class="small" id="intro">
+Create your poet profile and discover a community
+where every response is a poem.
+</p>
+
+<div id="signupFields">
+<label>Display name</label>
+<input id="displayName" maxlength="60"
+ placeholder="Your name">
+
+<label>Username</label>
+<input id="username" maxlength="24"
+ placeholder="yourpoeticname" autocomplete="username">
+
+<label>Email address</label>
+<input id="email" type="email"
+ placeholder="you@example.com" autocomplete="email">
+
+<label>Password</label>
+<input id="password" type="password"
+ minlength="12" autocomplete="new-password"
+ placeholder="At least 12 characters">
+
+<label>Date of birth</label>
+<input id="dob" type="date">
+
+<label>Country</label>
+<select id="country">
+<option value="">Choose your country</option>
+<option>United States</option>
+<option>Canada</option>
+<option>Mexico</option>
+<option>Belize</option>
+<option>Costa Rica</option>
+<option>El Salvador</option>
+<option>Guatemala</option>
+<option>Honduras</option>
+<option>Nicaragua</option>
+<option>Panama</option>
+<option>Antigua and Barbuda</option>
+<option>Bahamas</option>
+<option>Barbados</option>
+<option>Cuba</option>
+<option>Dominica</option>
+<option>Dominican Republic</option>
+<option>Grenada</option>
+<option>Haiti</option>
+<option>Jamaica</option>
+<option>Saint Kitts and Nevis</option>
+<option>Saint Lucia</option>
+<option>Saint Vincent and the Grenadines</option>
+<option>Trinidad and Tobago</option>
+</select>
+
+<label>Preferred language</label>
+<select id="language">
+<option value="en">English</option>
+<option value="es">Spanish</option>
+<option value="fr">French</option>
+</select>
+
+<label class="check" style="margin-top:20px">
+<input type="checkbox" id="terms">
+<span class="small">
+I confirm that I am at least 18 years old and
+agree to the Rumblings community rules and privacy policy.
+</span>
+</label>
+</div>
+
+<div id="loginFields" class="hidden">
+<label>Email address</label>
+<input id="loginEmail" type="email"
+ autocomplete="email" placeholder="you@example.com">
+<label>Password</label>
+<input id="loginPassword" type="password"
+ autocomplete="current-password" placeholder="Your password">
+</div>
+
+<button class="primary" id="submit">Create my account</button>
+<button class="secondary" id="toggle">Already a member? Log in</button>
+<button class="secondary hidden" id="reset">Forgot password?</button>
+
+<div id="message" class="message hidden" role="status"></div>
+<p class="small">Your private information is not displayed
+on your public poet profile.</p>
+</div>
+<p class="small" style="text-align:center">
+RUMBLINGS · READ · FEEL · RESPOND · CONNECT
+</p>
+</main>
+
+<script type="module">
+import { createClient } from
+"https://esm.sh/@supabase/supabase-js@2";
+
+// Enter your own Supabase project details here.
+const SUPABASE_URL = "https://rumblings.rumblings.workers.dev/";
+const SUPABASE_KEY = "sb_publishable_tdQrVDuOiO0Zdco3N6R_eQ_jIlV-bT-";
+
+if (
+ SUPABASE_URL === "YOUR_SUPABASE_PROJECT_URL" ||
+ SUPABASE_KEY === "YOUR_SUPABASE_PUBLISHABLE_KEY"
+) {
+ document.getElementById("message").textContent =
+ "Setup required: Add your Supabase project URL and publishable key.";
+ document.getElementById("message").classList.remove("hidden");
+ throw new Error("Supabase configuration is missing.");
+}
+
+const supabase = createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const $ = id => document.getElementById(id);
+let loginMode = false;
+
+function message(text) {
+ $("message").textContent = text;
+ $("message").classList.remove("hidden");
+}
+
+function validAdult(dob) {
+ if (!dob) return false;
+ const birth = new Date(dob+"T00:00:00");
+ const today = new Date();
+ const cutoff = new Date(
+  today.getFullYear()-18,
+  today.getMonth(),
+  today.getDate()
+ );
+ return !Number.isNaN(birth.getTime()) &&
+ birth <= cutoff;
+}
+
+$("toggle").addEventListener("click",()=>{
+ loginMode = !loginMode;
+ $("signupFields").classList.toggle("hidden",loginMode);
+ $("loginFields").classList.toggle("hidden",!loginMode);
+ $("reset").classList.toggle("hidden",!loginMode);
+ $("heading").textContent = loginMode
+  ? "Welcome back."
+  : "Join the conversation.";
+ $("intro").textContent = loginMode
+  ? "Return to your poetic community."
+  : "Create your poet profile.";
+ $("submit").textContent = loginMode
+  ? "Log in"
+  : "Create my account";
+ $("toggle").textContent = loginMode
+  ? "New to Rumblings? Create an account"
+  : "Already a member? Log in";
+ $("message").classList.add("hidden");
+});
+
+$("submit").addEventListener("click",async()=>{
+ const button = $("submit");
+ button.disabled = true;
+ button.textContent = "Please wait...";
+ $("message").classList.add("hidden");
+
+ try {
+  if(loginMode) {
+   const {data,error} = await supabase.auth.signInWithPassword({
+    email:$("loginEmail").value.trim(),
+    password:$("loginPassword").value
+   });
+   if(error) throw error;
+   if(!data.session) throw new Error("Login session not created.");
+   message("Welcome back! Opening Rumblings...");
+   location.assign("/index.html");
+  } else {
+   const name = $("displayName").value.trim();
+   const username = $("username").value.trim().toLowerCase();
+   const email = $("email").value.trim();
+   const password = $("password").value;
+   const dob = $("dob").value;
+   const country = $("country").value;
+
+   if(name.length<2 || name.length>60)
+    throw new Error("Enter a display name between 2 and 60 characters.");
+   if(!/^[a-z0-9_]{3,24}$/.test(username))
+    throw new Error("Username must be 3–24 characters: letters, numbers or underscores.");
+   if(!email)
+    throw new Error("Enter your email address.");
+   if(password.length<12)
+    throw new Error("Use a password of at least 12 characters.");
+   if(!validAdult(dob))
+    throw new Error("You must be at least 18 to join.");
+   if(!country)
+    throw new Error("Please select your country.");
+   if(!$("terms").checked)
+    throw new Error("Please confirm your age and accept the community rules.");
+
+   const {error} = await supabase.auth.signUp({
+    email,password,
+    options:{
+     emailRedirectTo:location.origin+"/auth.html",
+     data:{
+      display_name:name,
+      username,
+      date_of_birth:dob,
+      country,
+      language:$("language").value
+     }
+    }
+   });
+   if(error) throw error;
+   message("Registration received! Check your email and click the verification link before logging in. Your profile will be created by the database trigger.");
+  }
+ } catch(error) {
+  message(error.message || "Something went wrong. Please try again.");
+ } finally {
+  button.disabled = false;
+  button.textContent = loginMode ? "Log in" : "Create my account";
+ }
+});
+
+$("reset").addEventListener("click",async()=>{
+ const email=$("loginEmail").value.trim();
+ if(!email) {
+  message("Enter your email address first.");
+  return;
+ }
+ const {error}=await supabase.auth.resetPasswordForEmail(email,{
+  redirectTo:location.origin+"/auth.html"
+ });
+ if(error) message(error.message);
+ else message("If an account exists for that address, a password recovery email will be sent.");
+});
+
+// Detect a returning email-verification or password-recovery session.
+const {data:{session}} = await supabase.auth.getSession();
+if(session) {
+ message("Your account is verified and you are signed in. Continue to Rumblings.");
+ const link=document.createElement("a");
+ link.href="/index.html";
+ link.textContent="Open Rumblings";
+ $("message").appendChild(document.createElement("br"));
+ $("message").appendChild(link);
+}
+</script>
+</body>
+</html>
