@@ -1,0 +1,219 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#142235">
+<title>Rumblings — Where Words Find Another Soul</title>
+<style>
+:root {
+  --navy:#142235;
+  --paper:#f7f3eb;
+  --gold:#b69a68;
+  --ink:#263548;
+  --muted:#89877f;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:Georgia,serif;
+}
+header {
+  background:var(--navy);
+  color:var(--paper);
+  padding:24px 7%;
+  border-bottom:3px solid var(--gold);
+}
+.brand {font-size:32px;font-style:italic;color:#e2c99b}
+.tagline {font-size:12px;letter-spacing:2px;color:#d5d0c6}
+nav {
+  display:flex;gap:12px;flex-wrap:wrap;
+  margin-top:22px;
+}
+nav button {
+  background:transparent;color:white;
+  border:1px solid #607084;padding:10px 16px;
+  border-radius:20px;cursor:pointer;
+}
+nav button.active {background:var(--gold);color:#142235}
+main {max-width:760px;margin:35px auto;padding:0 18px}
+h1,h2 {font-weight:normal}
+.hero {text-align:center;padding:30px 5px}
+.hero h1 {font-size:38px;font-style:italic;line-height:1.25}
+.hero p {color:var(--muted);line-height:1.7}
+.card {
+  background:white;padding:25px;margin:20px 0;
+  border:1px solid #e8e1d5;border-radius:10px;
+  box-shadow:0 4px 18px #14223508;
+}
+.card h2 {font-size:25px;font-style:italic}
+.poem {white-space:pre-line;line-height:1.9;font-size:17px}
+.meta {color:var(--muted);font-size:12px}
+button.primary {
+  background:var(--navy);color:white;
+  border:0;padding:12px 19px;border-radius:5px;
+  cursor:pointer;
+}
+button.primary:hover {background:#304760}
+textarea,input {
+  width:100%;padding:13px;margin:9px 0 17px;
+  border:1px solid #ddd4c6;border-radius:5px;
+  background:#fffdf9;font:16px Georgia;
+}
+textarea {min-height:160px;resize:vertical}
+label {font-size:14px}
+.response {
+  background:#f7f3eb;padding:15px;margin-top:15px;
+  border-left:2px solid var(--gold);
+}
+.hidden {display:none}
+footer {
+  text-align:center;padding:35px 15px;
+  color:var(--muted);font-size:12px;
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Rumblings.</div>
+  <div class="tagline">WHERE WORDS FIND ANOTHER SOUL</div>
+  <nav>
+    <button class="active" onclick="show('discover',this)">Discover</button>
+    <button onclick="show('write',this)">Write a poem</button>
+    <button onclick="show('about',this)">Our community</button>
+  </nav>
+</header>
+
+<main>
+<section id="discover">
+  <div class="hero">
+    <h1>Some feelings deserve<br>more than words.</h1>
+    <p>Write a poem. Touch a heart.<br>Receive a poem in return.</p>
+  </div>
+  <div id="feed"></div>
+</section>
+
+<section id="write" class="hidden">
+  <div class="card">
+    <h1>Give your feelings a voice.</h1>
+    <p class="meta">Every published response must be a poem.</p>
+    <label>Poem title</label>
+    <input id="title" placeholder="Give your poem a title">
+    <label>Your poem</label>
+    <textarea id="body" placeholder="Write what your heart wants to say..."></textarea>
+    <label>
+      <input type="checkbox" id="anonymous" style="width:auto">
+      Publish anonymously
+    </label>
+    <p></p>
+    <button class="primary" onclick="publish()">Publish my poem</button>
+    <p class="meta">Please publish only your own original work.</p>
+  </div>
+</section>
+
+<section id="about" class="hidden">
+  <div class="card">
+    <h1>Our community</h1>
+    <p class="poem">A place where strangers meet,
+Through lines of verse and hearts that speak.
+No ordinary comments here,
+Just poems offered, sincere.</p>
+    <h2>Our principles</h2>
+    <p>• Respect every poet.</p>
+    <p>• Every response must be a poem.</p>
+    <p>• Give authorship its proper credit.</p>
+    <p>• Respect privacy and personal boundaries.</p>
+    <p>• Members must be 18 or older.</p>
+    <p>• Harassment and plagiarism are not welcome.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  RUMBLINGS. · READ · FEEL · RESPOND · CONNECT
+  <p>A first experimental edition.</p>
+</footer>
+
+<script>
+const original = [
+ {id:1,title:"The Things We Never Say",author:"Ava M.",body:"Somewhere between hello and goodbye,\nThere are a thousand words we hide.\nPerhaps another heart can hear,\nThe silent things we hold so dear.",replies:[]},
+ {id:2,title:"A Stranger's Moon",author:"Daniel R.",body:"We look upon the same pale moon,\nThough miles have placed us out of tune.\nIf I should write and you reply,\nPerhaps our words could bridge the sky.",replies:[]},
+ {id:3,title:"Raíces del Alma",author:"Lucía G.",body:"En cada verso vive un sueño,\nEn cada palabra, un pequeño dueño.\nSi tu alma responde a mi canción,\nQuizás florezca una conexión.",replies:[]}
+];
+let poems;
+try {
+ poems=JSON.parse(localStorage.getItem("rumblings-poems")) || original;
+} catch(e) { poems=original; }
+
+function save() {
+ localStorage.setItem("rumblings-poems",JSON.stringify(poems));
+}
+
+function show(id,button) {
+ document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+}
+
+function escapeHTML(s) {
+ return String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function render() {
+ document.getElementById("feed").innerHTML=poems.map(p=>`
+ <article class="card">
+ <p class="meta">A POEM FROM THE COMMUNITY</p>
+ <h2>${escapeHTML(p.title)}</h2>
+ <div class="poem">${escapeHTML(p.body)}</div>
+ <p class="meta">By ${escapeHTML(p.author)}</p>
+ <div class="meta">${p.replies.length} poetic responses</div>
+ <div>${p.replies.map(r=>`
+ <div class="response">
+ <p class="meta">A poetic response · ${escapeHTML(r.author)}</p>
+ <div class="poem">${escapeHTML(r.body)}</div>
+ </div>`).join("")}</div>
+ <p><button class="primary" onclick="respond(${p.id})">Respond with a poem</button></p>
+ </article>`).join("");
+}
+
+function publish() {
+ const title=document.getElementById("title").value.trim();
+ const body=document.getElementById("body").value.trim();
+ const anonymous=document.getElementById("anonymous").checked;
+ if(!title || body.length<20) {
+ alert("Please add a title and a poem of at least 20 characters.");
+ return;
+ }
+ poems.unshift({
+ id:Date.now(),title,body,
+ author:anonymous?"Anonymous poet":"Community poet",
+ replies:[]
+ });
+ save();render();
+ document.getElementById("title").value="";
+ document.getElementById("body").value="";
+ document.getElementById("anonymous").checked=false;
+ show("discover",document.querySelectorAll("nav button")[0]);
+}
+
+function respond(id) {
+ const body=prompt("Write a poetic response:");
+ if(!body || body.trim().length<20) {
+ alert("Please write a poem of at least 20 characters.");
+ return;
+ }
+ const poem=poems.find(p=>p.id===id);
+ poem.replies.push({author:"Community poet",body:body.trim()});
+ save();render();
+}
+render();
+</script>
+</body>
+</html>
